@@ -4,7 +4,7 @@ import redis from "./rediConfig";
 
 let io: Server;
 
-export async function initSocket(server: http.Server) {
+export  function initSocket(server: http.Server) {
   io = new Server(server, {
     cors: {
       origin: "*",
