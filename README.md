@@ -22,7 +22,8 @@ This project aggregates real-time Solana token data from **DexScreener** and **C
 
 ### 1. Clone this repo
 
-### git clone https://github.com/Shubh-234/dex-generator.git
+
+### git clone https://github.com/Prowin7/dex-aggregator.git.git
 
 ### 2. go in the folder cd dex-generator
 
