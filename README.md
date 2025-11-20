@@ -1,39 +1,142 @@
-# 🧠 Dex Generator – Real-Time Solana Token Aggregator
+Dex Aggregator – Real-Time Solana Token Aggregator
 
-This project aggregates real-time Solana token data from **DexScreener** and **CoinGecko**, caches it with Redis, and provides a REST API endpoint for clients to access token metadata with support for **filtering**, **sorting**, **pagination**, and **WebSocket-based live updates**.
+This project collects and aggregates real-time Solana token data from DexScreener and CoinGecko, merges the datasets, caches the results using Redis, and exposes a REST API with filtering, sorting, pagination, and WebSocket-based live updates.
 
----
+It is designed to be fast, scalable, and efficient for building real-time dashboards, token trackers, and analytics tools.
 
-## 🔧 Features
+Features
 
-- 🔄 Aggregates tokens from DexScreener and CoinGecko
-- 🧠 Smart matching of tokens across APIs
-- 📊 Real-time live price updates via WebSockets
-- ⚡️ Redis caching with 30s TTL for performance
-- 🔎 Filtering by timeframes (1h, 6h, 24h)
-- ↕️ Sorting by price, market cap, and volume
-- ➡️ Cursor-based pagination
-- 🧪 Rate-limited `/api/tokens` endpoint
-- 🚀 Deployed on Render for public access
+Aggregates token data from DexScreener and CoinGecko
 
----
+Smart matching and merging of token records
 
-## 🛠️ How to Run Locally
+Real-time price updates over WebSockets
 
-### 1. Clone this repo
+Redis caching with 30-second TTL to reduce API calls
+
+Filtering by timeframes (1h, 6h, 24h)
+
+Sorting by price, market cap, and volume
+
+Cursor-based pagination for efficient data browsing
+
+Rate-limited /api/tokens endpoint
+
+Clean architecture with services, controllers, and schedulers
+
+Project Structure
+src/
+ ├── index.ts               # Main server entry point
+ ├── socketServer.ts        # WebSocket setup
+ ├── startScheduler.ts      # Cron scheduler for refreshing tokens
+ ├── routes/
+ │     └── tokens.ts        # API route
+ ├── services/
+ │     ├── dexService.ts    # DexScreener integration
+ │     ├── coingeckoService.ts # CoinGecko integration
+ │     └── matcher.ts       # Merges tokens from both sources
+ ├── utils/
+ │     └── rediConfig.ts    # Redis client setup
+ └── aggregator.ts          # Aggregation logic
+
+API Endpoints
+Base URL
+http://localhost:3000/api
+
+1. Get all tokens
+GET /api/tokens
+
+2. Filter by timeframe
+GET /api/tokens?timeframe=24h
 
 
-### git clone https://github.com/Prowin7/dex-aggregator.git.git
+Available: 1h, 6h, 24h
 
-### 2. go in the folder cd dex-generator
-
-### 3. npm install
-
-### 4. Create an env file
-### PORT=3000
-### REDIS_URL=redis://localhost:6379
-
-### 5. Start the server using command npx tsx src/index.ts
+3. Sorting
+GET /api/tokens?sort=price&order=desc
 
 
+Sort by: price, marketCap, volume
+Order: asc, desc
 
+4. Pagination
+GET /api/tokens?cursor=0&limit=20
+
+5. Combined usage
+GET /api/tokens?timeframe=24h&sort=marketCap&order=desc&cursor=0&limit=50
+
+WebSocket Events
+Event name
+tokens_updated
+
+Example (browser console)
+const socket = io("http://localhost:3000", { transports: ["websocket"] });
+socket.on("tokens_updated", data => console.log(data));
+
+How to Run Locally
+1. Clone the repository
+git clone https://github.com/Prowin7/dex-aggregator.git
+
+2. Navigate into the project directory
+cd dex-aggregator
+
+3. Install dependencies
+npm install
+
+4. Create a .env file
+PORT=3000
+REDIS_URL=redis://localhost:6379
+
+5. Start Redis
+
+If installed on Windows:
+
+redis-server
+
+6. Start the server
+npx tsx src/index.ts
+
+
+The server will start at:
+
+http://localhost:3000
+
+Scheduler
+
+The project uses a cron job that runs every 30 seconds to:
+
+Fetch new token data
+
+Merge and validate data
+
+Store the results in Redis
+
+Broadcast updates via WebSockets
+
+Tech Stack
+
+Node.js
+
+TypeScript
+
+Express
+
+Socket.IO
+
+Redis
+
+Node-cron
+
+DexScreener API
+
+CoinGecko API
+
+Future Improvements
+
+Add support for more DEXs (Raydium, Jupiter, Birdeye)
+
+Add historical data storage
+
+Add authentication and rate limits
+
+Deploy using Docker and Render
